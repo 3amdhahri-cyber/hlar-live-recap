@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Résumés · HLAR Live Recap</title>
+  <link rel="stylesheet" href="../ui/theme.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header class="page-head">
+    <a class="brand" href="welcome.html"><span class="logo" id="logo"></span><span class="brand-name"><b>HLAR</b> <span class="grad-text">Live Recap</span></span></a>
+    <nav class="tabs">
+      <a href="recap.html" id="tab-recap">Résumés</a>
+      <a href="recap.html#clips" id="tab-clips">Clips</a>
+      <a href="editor.html">Éditeur</a>
+      <a href="options.html">Réglages</a>
+    </nav>
+  </header>
+
+  <main class="wrap recap" id="view-recap">
+    <aside class="sessions">
+      <h2 class="side-title">Mes lives</h2>
+      <div id="session-list" class="session-list"></div>
+    </aside>
+
+    <section class="detail" id="detail">
+      <div class="empty card">
+        <span id="empty-ico"></span>
+        <h2>Aucun live enregistré pour l'instant</h2>
+        <p class="muted">Ouvre un live Twitch, YouTube ou TikTok : HLAR détecte les moments forts et prépare ton résumé automatiquement.</p>
+      </div>
+    </section>
+  </main>
+
+  <main class="wrap" id="view-clips" hidden>
+    <h1 class="display h1">Mes clips</h1>
+    <div class="clip-grid" id="clip-grid"></div>
+  </main>
+
+  <dialog class="player-dialog" id="player">
+    <div class="card glow-strong player-card">
+      <video id="player-video" controls playsinline></video>
+      <div class="player-meta"><div id="player-title" class="label"></div>
+        <div class="row"><button class="btn sm" id="player-edit">Ouvrir dans l'éditeur</button><button class="btn ghost sm" id="player-close">Fermer</button></div></div>
+    </div>
+  </dialog>
+
+  <script src="../lib/defaults.js"></script>
+  <script type="module" src="recap.js"></script>
+</body>
+</html>

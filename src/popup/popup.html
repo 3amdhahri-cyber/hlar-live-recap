@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>HLAR Live Recap</title>
+  <link rel="stylesheet" href="../ui/theme.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="panel">
+    <header class="top">
+      <span class="logo" id="logo"></span>
+      <div class="brand">
+        <div class="brand-name"><b>HLAR</b> Live Recap</div>
+        <div class="underline-neon"></div>
+      </div>
+      <button class="icon-btn" id="btn-settings" title="Réglages" aria-label="Réglages"></button>
+    </header>
+
+    <div class="status" id="status"></div>
+
+    <section class="card tilt moment glow-strong" id="card-moment">
+      <span class="z1" id="ico-flame"></span>
+      <div class="z1 grow">
+        <div class="label">Moment fort</div>
+        <div class="timer" id="moment-time">--:--:--</div>
+        <div class="sub" id="moment-reason">En attente du premier pic…</div>
+      </div>
+      <div class="count z1" id="moment-count" title="Moments détectés">0</div>
+    </section>
+
+    <section class="card tilt gift" id="card-gift">
+      <span class="z1" id="ico-gift"></span>
+      <div class="z1 grow">
+        <div class="label white">Gros cadeau</div>
+        <div class="gift-line" id="gift-line">Aucun pour l'instant</div>
+        <div class="by" id="gift-by"></div>
+      </div>
+    </section>
+
+    <section class="card tilt donors" id="card-donors">
+      <div class="donors-head z1"><span id="ico-trophy"></span><span class="label white">Top donateurs</span></div>
+      <ol class="donor-list z1" id="donor-list"></ol>
+    </section>
+
+    <section class="card tilt mood">
+      <div class="mood-head"><span class="label">Ambiance du chat</span><span class="muted small" id="mood-peak"></span></div>
+      <canvas id="mood" aria-label="Graphique d'ambiance du chat"></canvas>
+    </section>
+
+    <button class="btn block lg" id="btn-clip"><span id="ico-scissors"></span>Créer un clip</button>
+
+    <nav class="links">
+      <button class="btn ghost sm" id="btn-recap">Résumé du live</button>
+      <button class="btn ghost sm" id="btn-clips">Mes clips</button>
+      <button class="btn ghost sm" id="btn-editor">Éditeur</button>
+    </nav>
+
+    <footer class="foot muted">100 % local · aucune API · <a href="https://github.com/3amdhahri-cyber/hlar-live-recap" target="_blank" rel="noopener">⭐ GitHub</a> · #HLAR</footer>
+  </main>
+  <script src="../lib/defaults.js"></script>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
