@@ -81,5 +81,46 @@
     return best || vids[0] || null;
   };
 
+  // Morceaux de texte "feuilles" d'un élément, dans l'ordre (img -> alt)
+  U.segments = function (el) {
+    const out = [];
+    const walk = (n) => {
+      if (n.nodeType === Node.TEXT_NODE) {
+        const t = n.textContent.replace(/\s+/g, ' ').trim();
+        if (t) out.push(t);
+      } else if (n.nodeType === Node.ELEMENT_NODE) {
+        if (/^(SCRIPT|STYLE|svg)$/i.test(n.tagName)) return;
+        if (n.tagName === 'IMG') {
+          const a = (n.getAttribute('alt') || '').trim();
+          if (a) out.push(a);
+          return;
+        }
+        n.childNodes.forEach(walk);
+      }
+    };
+    walk(el);
+    return out;
+  };
+
+  // Lecture "générique" d'une ligne de chat inconnue :
+  // [badge niveau] pseudo [:] message
+  U.genericParse = function (el) {
+    const segs = U.segments(el).filter((s) => s !== ':' && s !== '：');
+    while (segs.length > 1 && /^[\d\s·•|#]+$/.test(segs[0])) segs.shift();
+    if (!segs.length) return null;
+    const full = segs.join(' ');
+    if (full.length > 500) return null;
+    let user = '';
+    let text = full;
+    if (segs.length > 1) {
+      user = segs[0].replace(/[:：]\s*$/, '').trim();
+      text = segs.slice(1).join(' ');
+    } else {
+      const m = full.match(/^([^:：]{1,40})[:：]\s*(.+)$/);
+      if (m) { user = m[1].trim(); text = m[2]; }
+    }
+    return { user, text: text.trim(), emotes: U.imgAlts(el), full };
+  };
+
   root.HLAR_ADAPTER_UTILS = U;
 })(globalThis);

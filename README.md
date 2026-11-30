@@ -79,7 +79,7 @@ L'extension n'est pas encore sur le Chrome Web Store. Installation en 1 minute :
 
 Honnêteté d'abord :
 
-- **Les sites changent leur code.** HLAR lit la page (pas d'API), donc si Twitch, YouTube ou TikTok modifient leur chat, un sélecteur peut casser. Chaque plateforme a son propre fichier (`src/content/adapters/`) pour corriger vite.
+- **Les sites changent leur code.** HLAR lit la page (pas d'API). Si les sélecteurs connus ne marchent plus, HLAR repère tout seul la liste du chat (quelle que soit la langue). Si le chat n'est toujours pas lu, clique sur **Diagnostic** en bas de la popup et colle le texte copié dans une [issue GitHub](https://github.com/3amdhahri-cyber/hlar-live-recap/issues) : on corrige le fichier de la plateforme (`src/content/adapters/`).
 - **TikTok** : la valeur en pièces vient d'une table des cadeaux connus (`src/lib/defaults.js`). Un cadeau inconnu compte pour 1 pièce × quantité.
 - **Clips** : enregistrés depuis le lecteur pendant que le live tourne. Si la vidéo est en pause, protégée (DRM) ou que l'onglet est fermé, pas de clip. Le son du clip suit le son du lecteur.
 - **Export MP4** : dépend du navigateur (Chrome/Edge récents). Sinon l'export se fait en WebM automatiquement. Garde l'onglet de l'éditeur ouvert pendant l'export (il se fait en temps réel).
@@ -90,6 +90,7 @@ Honnêteté d'abord :
 ```
 manifest.json                 Manifest V3
 src/content/adapters/         Un fichier par plateforme (sélecteurs du chat)
+src/content/chat-reader.js    Lecture du chat robuste (repérage auto + diagnostic)
 src/content/detector.js       Détection des moments forts (logique pure, testée)
 src/content/recorder.js       Enregistrement local des clips (MediaRecorder)
 src/content/overlay.js        Bulle « Moment fort détecté ! »
