@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Éditeur · HLAR Live Recap</title>
+  <link rel="stylesheet" href="../ui/theme.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header class="page-head">
+    <a class="brand" href="welcome.html"><span class="logo" id="logo"></span><span class="brand-name"><b>HLAR</b> <span class="grad-text">Live Recap</span></span></a>
+    <nav class="tabs">
+      <a href="recap.html">Résumés</a>
+      <a href="recap.html#clips">Clips</a>
+      <a href="editor.html" class="on">Éditeur</a>
+      <a href="options.html">Réglages</a>
+    </nav>
+  </header>
+
+  <!-- Choix du clip -->
+  <main class="wrap" id="picker" hidden>
+    <h1 class="display h1">Éditeur vidéo</h1>
+    <p class="muted">Choisis un clip enregistré, ou importe une vidéo de ton ordinateur.</p>
+    <label class="btn import-btn"><input type="file" id="file-input" accept="video/*" hidden>Importer une vidéo</label>
+    <div class="clip-grid" id="pick-grid"></div>
+  </main>
+
+  <!-- Éditeur -->
+  <main class="wrap editor" id="editor" hidden>
+    <section class="stage-col">
+      <div class="card glow-strong stage-card">
+        <div class="stage" id="stage"><canvas id="canvas"></canvas></div>
+        <div class="transport">
+          <button class="icon-btn play-btn" id="play" aria-label="Lecture">▶</button>
+          <span class="mono" id="time">00:00 / 00:00</span>
+          <div class="format-toggle" role="group" aria-label="Format">
+            <button class="seg on" data-format="9:16">9:16</button>
+            <button class="seg" data-format="16:9">16:9</button>
+          </div>
+        </div>
+        <div class="timeline" id="timeline">
+          <canvas id="strip"></canvas>
+          <div class="trim-sel" id="trim-sel"></div>
+          <div class="playhead" id="playhead"></div>
+          <input type="range" id="trim-start" min="0" max="1000" value="0" aria-label="Début du clip">
+          <input type="range" id="trim-end" min="0" max="1000" value="1000" aria-label="Fin du clip">
+        </div>
+        <div class="trim-labels muted small"><span id="trim-in">Début 00:00</span><span id="trim-len"></span><span id="trim-out">Fin 00:00</span></div>
+      </div>
+    </section>
+
+    <aside class="tools card">
+      <div class="tool-tabs" role="tablist">
+        <button class="ttab on" data-tab="text">Texte</button>
+        <button class="ttab" data-tab="stickers">Stickers</button>
+        <button class="ttab" data-tab="effects">Effets</button>
+        <button class="ttab" data-tab="theme">Thèmes</button>
+        <button class="ttab" data-tab="export">Exporter</button>
+      </div>
+
+      <div class="tool-pane" data-pane="text">
+        <div class="field"><label for="txt">Texte</label><input type="text" id="txt" maxlength="60" placeholder="ex. LE CLUTCH 😱"></div>
+        <div class="grid2">
+          <div class="field"><label for="txt-size">Taille</label><input type="range" id="txt-size" min="24" max="140" value="72"></div>
+          <div class="field"><label for="txt-color">Couleur</label><input type="color" id="txt-color" value="#ffffff"></div>
+        </div>
+        <div class="field"><label for="txt-style">Style</label>
+          <select id="txt-style">
+            <option value="neon">Néon violet</option>
+            <option value="outline">Contour noir</option>
+            <option value="box">Encadré</option>
+            <option value="3d">3D</option>
+          </select>
+        </div>
+        <button class="btn block" id="add-text">+ Ajouter le texte</button>
+        <p class="muted small">Glisse les textes et stickers directement sur la vidéo. Double-clic pour supprimer.</p>
+      </div>
+
+      <div class="tool-pane" data-pane="stickers" hidden>
+        <div class="emoji-grid" id="emoji-grid"></div>
+        <div class="field"><label for="st-size">Taille des stickers</label><input type="range" id="st-size" min="40" max="260" value="120"></div>
+      </div>
+
+      <div class="tool-pane" data-pane="effects" hidden>
+        <div class="field"><label for="zoom">Zoom <b id="zoom-v">×1.0</b></label><input type="range" id="zoom" min="1" max="2.5" step="0.05" value="1"></div>
+        <label class="check"><input type="checkbox" id="slowmo"> Ralenti (×0,5)</label>
+        <label class="check"><input type="checkbox" id="mute"> Couper le son</label>
+        <div class="label">Filtres</div>
+        <div class="filter-grid" id="filter-grid"></div>
+      </div>
+
+      <div class="tool-pane" data-pane="theme" hidden>
+        <div class="theme-grid" id="theme-grid"></div>
+        <div class="field"><label for="banner-sub">Texte du bandeau HLAR</label><input type="text" id="banner-sub" maxlength="40" value="Live Recap"></div>
+        <p class="muted small">Le bandeau « HLAR » est toujours placé en haut de la vidéo exportée.</p>
+      </div>
+
+      <div class="tool-pane" data-pane="export" hidden>
+        <div class="field"><label for="ex-format">Format du fichier</label>
+          <select id="ex-format"><option value="mp4">MP4</option><option value="webm">WebM</option></select>
+          <small class="muted" id="ex-note"></small>
+        </div>
+        <div class="field"><label for="ex-quality">Qualité</label>
+          <select id="ex-quality"><option value="720">720p (rapide)</option><option value="1080">1080p</option></select>
+        </div>
+        <button class="btn block lg" id="export">Exporter la vidéo</button>
+        <div class="progress" id="progress" hidden><div class="bar" id="bar"></div><span id="progress-t">0 %</span></div>
+        <div id="result" hidden>
+          <video id="result-video" controls playsinline></video>
+          <div class="field"><label for="caption">Légende + hashtags</label><textarea id="caption" rows="4"></textarea></div>
+          <div class="row"><button class="btn" id="dl">Télécharger</button><button class="btn ghost" id="share-native">Partager…</button></div>
+          <p class="muted small">Partage en un clic : la vidéo est enregistrée, la légende copiée et la page d'envoi s'ouvre.</p>
+          <div class="share-row" id="share-row"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../lib/defaults.js"></script>
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

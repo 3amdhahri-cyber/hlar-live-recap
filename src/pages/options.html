@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réglages · HLAR Live Recap</title>
+  <link rel="stylesheet" href="../ui/theme.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+  <header class="page-head">
+    <a class="brand" href="welcome.html"><span class="logo" id="logo"></span><span class="brand-name"><b>HLAR</b> <span class="grad-text">Live Recap</span></span></a>
+    <nav class="tabs">
+      <a href="recap.html">Résumés</a>
+      <a href="recap.html#clips">Clips</a>
+      <a href="editor.html">Éditeur</a>
+      <a href="options.html" class="on">Réglages</a>
+    </nav>
+  </header>
+
+  <main class="wrap narrow">
+    <h1 class="display h1">Réglages</h1>
+
+    <section class="card section">
+      <div class="sec-head"><span id="i-search"></span><div><h2>Mots-clés perso</h2><p class="muted">Sauvegarde les pics sur tes mots (giveaway, jeu…).</p></div></div>
+      <div class="chips" id="keywords"></div>
+      <form class="row" id="kw-form">
+        <label class="sr" for="kw-input">Nouveau mot-clé</label>
+        <input type="text" id="kw-input" placeholder="ex. giveaway" maxlength="40">
+        <button class="btn" type="submit">+ Ajouter</button>
+      </form>
+    </section>
+
+    <section class="card section">
+      <div class="sec-head"><span id="i-flame"></span><div><h2>Détection des moments forts</h2><p class="muted">Analyse du débit du chat, des mots de réaction et des emotes.</p></div></div>
+      <div class="field">
+        <label for="spike">Sensibilité du pic <b id="spike-v"></b></label>
+        <input type="range" id="spike" min="1.5" max="6" step="0.1">
+        <small class="muted">Un moment est détecté quand le chat va <b>×N</b> plus vite que la moyenne récente.</small>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="window">Fenêtre d'analyse (s)</label><input type="number" id="window" min="5" max="60"></div>
+        <div class="field"><label for="minmsg">Messages minimum</label><input type="number" id="minmsg" min="2" max="200"></div>
+        <div class="field"><label for="cooldown">Délai entre 2 moments (s)</label><input type="number" id="cooldown" min="5" max="600"></div>
+        <div class="field"><label for="preroll">Le moment commence avant le pic (s)</label><input type="number" id="preroll" min="0" max="60"></div>
+      </div>
+      <div class="field">
+        <label for="reactions">Mots de réaction (séparés par des virgules)</label>
+        <textarea id="reactions" rows="3"></textarea>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="sec-head"><span id="i-gift"></span><div><h2>Gros cadeaux</h2><p class="muted">Seuil à partir duquel un cadeau devient un moment fort.</p></div></div>
+      <div class="grid3">
+        <div class="field"><label for="th-tiktok">TikTok (pièces)</label><input type="number" id="th-tiktok" min="1"></div>
+        <div class="field"><label for="th-twitch">Twitch (bits)</label><input type="number" id="th-twitch" min="1"><small class="muted">1 abo offert ≈ 500 bits</small></div>
+        <div class="field"><label for="th-youtube">YouTube (Super Chat)</label><input type="number" id="th-youtube" min="1"><small class="muted">montant dans la devise affichée</small></div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <div class="sec-head"><span id="i-cam"></span><div><h2>Clips & alertes</h2><p class="muted">Tout est enregistré sur ton ordinateur.</p></div></div>
+      <label class="check"><input type="checkbox" id="autoclip"> Enregistrer automatiquement un clip à chaque moment fort</label>
+      <div class="grid2">
+        <div class="field"><label for="before">Secondes avant le moment</label><input type="number" id="before" min="5" max="60"></div>
+        <div class="field"><label for="after">Secondes après le moment</label><input type="number" id="after" min="5" max="60"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="notify"> M'alerter quand un moment fort arrive sur un autre onglet</label>
+      <label class="check"><input type="checkbox" id="overlay"> Afficher la bulle « Moment fort détecté ! » sur le live</label>
+      <p class="muted small">Raccourci clavier : <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> pour marquer un moment. Pour le changer, ouvre <code>chrome://extensions/shortcuts</code>.</p>
+    </section>
+
+    <section class="card section">
+      <div class="sec-head"><span id="i-shield"></span><div><h2>Vie privée & données</h2><p class="muted"><b class="ok">100 % local</b> : aucune API, aucun compte, aucune donnée envoyée.</p></div></div>
+      <div class="row">
+        <button class="btn ghost" id="export-json">Exporter mes résumés (JSON)</button>
+        <button class="btn danger" id="wipe">Tout effacer</button>
+      </div>
+    </section>
+
+    <p class="saved muted" id="saved" aria-live="polite"></p>
+  </main>
+
+  <script src="../lib/defaults.js"></script>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

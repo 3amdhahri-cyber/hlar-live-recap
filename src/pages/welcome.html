@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HLAR Live Recap</title>
+  <link rel="stylesheet" href="../ui/theme.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <main class="land">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="hero-brand">
+          <span class="hero-logo" id="hero-logo"></span>
+          <h1 class="display hero-title text-3d"><span>HLAR</span><span class="grad-text">Live Recap</span></h1>
+        </div>
+        <div class="underline-neon hero-line"></div>
+        <p class="display tagline">Ne rate plus jamais<br>le <span class="hl">meilleur moment</span> d'un live.</p>
+        <div class="plats">
+          <div class="plat"><span id="p-twitch"></span>Twitch</div>
+          <div class="plat"><span id="p-youtube"></span>YouTube</div>
+          <div class="plat"><span id="p-tiktok"></span>TikTok</div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="browser card">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="screen">
+            <span class="live-pill">LIVE</span>
+            <div class="scene" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="silhouette"></div></div>
+            <div class="bubble"><span id="b-flame"></span>Moment fort détecté !</div>
+            <svg class="wave" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#d946ef"/></linearGradient>
+                <linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity=".55"/><stop offset="1" stop-color="#4f7cff" stop-opacity="0"/></linearGradient>
+                <filter id="wglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <path d="M0 100 L20 92 L35 98 L50 85 L62 95 L80 80 L95 92 L110 76 L125 90 L140 82 L160 94 L175 78 L190 88 L205 72 L220 86 L240 80 L255 92 L270 70 L285 84 L300 18 L315 84 L330 74 L345 90 L360 66 L375 84 L390 72 L410 90 L425 68 L440 82 L455 74 L470 92 L490 70 L505 86 L520 76 L540 92 L555 78 L575 88 L600 80 L600 120 L0 120 Z" fill="url(#wf)"/>
+              <path d="M0 100 L20 92 L35 98 L50 85 L62 95 L80 80 L95 92 L110 76 L125 90 L140 82 L160 94 L175 78 L190 88 L205 72 L220 86 L240 80 L255 92 L270 70 L285 84 L300 18 L315 84 L330 74 L345 90 L360 66 L375 84 L390 72 L410 90 L425 68 L440 82 L455 74 L470 92 L490 70 L505 86 L520 76 L540 92 L555 78 L575 88 L600 80" fill="none" stroke="url(#wg)" stroke-width="3" filter="url(#wglow)"/>
+              <circle cx="300" cy="18" r="6" fill="#fff" filter="url(#wglow)"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Réplique de la popup -->
+        <div class="mini-pop card glow-strong tilt">
+          <div class="mp-head"><span id="mp-logo" class="mp-logo"></span><b>HLAR</b>&nbsp;Live Recap<span class="mp-gear" id="mp-gear"></span></div>
+          <div class="mp-card mp-moment"><span id="mp-flame"></span><div><div class="mp-l">Moment fort</div><div class="mp-t">00:12:34</div></div></div>
+          <div class="mp-card"><span id="mp-gift"></span><div><div class="mp-l">Gros cadeau</div><div>TikTok · <b>10 000 Coins</b></div><div class="mp-s">👑 par GalaxyDream</div></div></div>
+          <div class="mp-card mp-don"><div class="mp-l"><span id="mp-trophy"></span> Top donateurs</div>
+            <ol><li><i>1</i>GalaxyDream<b>10 000</b></li><li><i>2</i>ProGamer<b>5 000</b></li><li><i>3</i>PixelMaster<b>2 500</b></li></ol></div>
+          <div class="btn block"><span id="mp-sc"></span>Créer un clip</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FONCTIONNALITÉS -->
+    <section class="features">
+      <article class="card tilt feat"><header><span data-i="flame"></span><div><h3>Détection<br>des moments forts</h3><p>Analyse du chat, mots-clés, emotes…</p></div></header>
+        <div class="viz viz-wave"><span class="omg">OMG !</span><canvas data-wave="1"></canvas></div></article>
+      <article class="card tilt feat"><header><span data-i="gift"></span><div><h3>Gros cadeaux</h3><p>TikTok, Bits, abonnements, Super Chats…</p></div></header>
+        <div class="viz"><div class="gift-pill"><span data-i="tiktok" data-s="34"></span><div><b>Gros cadeau !</b><small>10 000 Coins</small></div><span data-i="crown" data-s="22"></span></div></div></article>
+      <article class="card tilt feat"><header><span data-i="camera"></span><div><h3>Clip automatique</h3><p>Enregistre les 30 sec autour du moment.</p></div></header>
+        <div class="viz"><div class="film"><i></i><i></i><i></i><span class="film-play" data-i="play" data-s="40"></span></div></div></article>
+      <article class="card tilt feat"><header><span data-i="chart"></span><div><h3>Graphique d'ambiance</h3><p>Visualise l'énergie du chat en temps réel.</p></div></header>
+        <div class="viz viz-wave"><canvas data-wave="2"></canvas></div></article>
+      <article class="card tilt feat"><header><span data-i="trophy"></span><div><h3>Classement<br>des donateurs</h3><p>Le top des cadeaux du live.</p></div></header>
+        <div class="viz"><ol class="mini-rank"><li><span class="medal m1">1</span><i></i><b>10 000</b></li><li><span class="medal m2">2</span><i></i><b>5 000</b></li><li><span class="medal m3">3</span><i></i><b>2 500</b></li></ol></div></article>
+
+      <article class="card tilt feat"><header><span data-i="search"></span><div><h3>Mots-clés perso</h3><p>Sauvegarde les pics sur vos mots (giveaway, jeu…).</p></div></header>
+        <div class="viz row"><span class="chip">#Giveaway</span><span class="chip plus">+</span></div></article>
+      <article class="card tilt feat"><header><span data-i="bell"></span><div><h3>Alerte quand tu es absent</h3><p>Notification si un gros moment arrive sur un autre onglet.</p></div></header>
+        <div class="viz"><div class="notif"><span data-i="logo" data-s="34"></span><div><b>HLAR Live Recap</b><small>Un moment fort vient d'arriver ! 🔥</small></div></div></div></article>
+      <article class="card tilt feat"><header><span data-i="doc"></span><div><h3>Résumé du live</h3><p>Top 5 moments, plus gros cadeau, pic d'ambiance.</p></div></header>
+        <div class="viz"><div class="top5"><span data-i="crown" data-s="26"></span><b>Top 5 Moments</b><div class="t5"><i></i><i></i><i></i><i></i></div></div></div></article>
+      <article class="card tilt feat"><header><span data-i="scissors"></span><div><h3>Éditeur vidéo intégré</h3><p>Coupe, ajoute du texte, effets… Export MP4/WebM.</p></div></header>
+        <div class="viz"><div class="ed"><div class="ed-banner"><span data-i="crown" data-s="18"></span>HLAR</div><span class="ed-tt">Tt</span><div class="ed-tl"><i></i><i></i><i></i></div><span class="ed-emo">😎</span></div></div></article>
+      <article class="card tilt feat"><header><span data-i="share"></span><div><h3>Partage en un clic</h3><p>TikTok, YouTube, Instagram, X (Twitter).</p></div></header>
+        <div class="viz row soc"><span data-i="tiktok" data-s="46"></span><span data-i="youtube" data-s="46"></span><span data-i="instagram" data-s="46"></span><span data-i="x" data-s="46"></span></div></article>
+    </section>
+
+    <!-- BAS DE PAGE -->
+    <section class="bottom">
+      <div class="card tilt bcard"><span data-i="shield" data-s="44"></span><div><b>Vie privée</b><p><span class="ok">100 % local</span> : aucune API, aucun compte, aucune donnée envoyée.</p></div></div>
+      <div class="card tilt bcard"><span data-i="puzzle" data-s="44"></span><div><b>Compatibilité</b><p>Chrome, Edge, Brave (Firefox bientôt)<br>Twitch • YouTube Live • TikTok Live</p></div></div>
+      <a class="card tilt bcard" href="https://github.com/3amdhahri-cyber/hlar-live-recap" target="_blank" rel="noopener"><span data-i="heart" data-s="44"></span><div><b>Soutenir le projet</b><p>Laisse une étoile ⭐ sur GitHub et partage tes clips avec #HLAR !</p></div></a>
+      <div class="made">Fait avec <span class="heart">❤</span> par HLAR.<span data-i="crown" data-s="30"></span></div>
+    </section>
+
+    <div class="cta-row">
+      <a class="btn lg" href="options.html">Régler mes mots-clés</a>
+      <a class="btn ghost lg" href="recap.html">Voir mes résumés</a>
+      <a class="btn ghost lg" href="editor.html">Ouvrir l'éditeur</a>
+    </div>
+  </main>
+
+  <script src="../lib/defaults.js"></script>
+  <script type="module" src="welcome.js"></script>
+</body>
+</html>
