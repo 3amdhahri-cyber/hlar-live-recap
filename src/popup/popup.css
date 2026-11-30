@@ -72,3 +72,7 @@ body {
 
 .foot { font-size: 11px; text-align: center; }
 .foot a { color: #c4a8ff; text-decoration: none; }
+.chat-line { font-size: 11px; margin: -4px 0 6px; display: flex; align-items: center; gap: 6px; }
+.chat-line i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.chat-line.ok i { background: #3ddc97; box-shadow: 0 0 8px #3ddc97; }
+.chat-line.warn i { background: #ffb547; box-shadow: 0 0 8px #ffb547; }

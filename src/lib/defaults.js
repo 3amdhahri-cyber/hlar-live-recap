@@ -50,7 +50,13 @@
     'interstellar': 10000, 'falcon': 10999, 'faucon': 10999, 'rosa nebula': 15000,
     'phoenix': 25999, 'phénix': 25999, 'dragon flame': 26999, 'lion': 29999,
     'pegasus': 42999, 'pégase': 42999, 'tiktok universe': 44999, 'universe': 44999,
-    'tiktok stars': 39999, 'thunder falcon': 39999
+    'tiktok stars': 39999, 'thunder falcon': 39999,
+    // Noms traduits (TikTok affiche le cadeau dans la langue du navigateur)
+    'fingerherz': 5, 'parfüm': 20, 'konfetti': 100, 'schwan': 699, 'geldpistole': 500,
+    'feuerwerk': 1088, 'motorrad': 2988, 'privatjet': 4888, 'sportwagen': 7000,
+    'falke': 10999, 'phönix': 25999, 'löwe': 29999, 'universum': 44999,
+    'león': 29999, 'leão': 29999, 'leone': 29999, 'aslan': 29999, 'cisne': 699, 'galaxia': 1000,
+    'وردة': 1, 'ورده': 1, 'أسد': 29999, 'اسد': 29999, 'مجرة': 1000, 'ألعاب نارية': 1088
   };
 
   const PLATFORM_LABEL = { twitch: 'Twitch', youtube: 'YouTube', tiktok: 'TikTok' };

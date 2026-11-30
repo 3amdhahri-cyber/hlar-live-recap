@@ -47,6 +47,25 @@ function renderStatus() {
   }
 }
 
+function renderChat() {
+  const el = $('#chat-line');
+  const c = liveState && liveState.ok && liveState.chat;
+  if (!c) { el.hidden = true; return; }
+  el.hidden = false;
+  let cls = 'warn';
+  let txt = 'Recherche du chat…';
+  if (c.messages > 0) {
+    cls = 'ok';
+    txt = `Chat lu · ${fmtNum(c.messages)} messages${c.gifts ? ' · ' + fmtNum(c.gifts) + ' cadeaux' : ''}`;
+    if (c.lastMessageAgo != null && c.lastMessageAgo > 60000) { cls = 'warn'; txt += ' · plus rien depuis 1 min'; }
+  } else if (c.mode !== 'searching') {
+    cls = 'ok';
+    txt = 'Chat trouvé · en attente de messages…';
+  }
+  el.className = 'chat-line muted ' + cls;
+  el.innerHTML = `<i></i>${esc(txt)}`;
+}
+
 function render(session) {
   const moments = (session && session.moments) || [];
   const last = moments[moments.length - 1];
@@ -90,6 +109,7 @@ async function refresh() {
     shownSession = session;
   }
   renderStatus();
+  renderChat();
   render(session);
 }
 
@@ -110,6 +130,20 @@ $('#btn-recap').addEventListener('click', () => {
 });
 $('#btn-clips').addEventListener('click', () => openPage('src/pages/recap.html#clips'));
 $('#btn-editor').addEventListener('click', () => openPage('src/pages/editor.html'));
+
+$('#btn-diag').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const a = $('#btn-diag');
+  const d = liveState && liveState.ok ? await ask('hlar:diagnostic') : null;
+  if (!d) { a.textContent = 'Ouvre un live d\'abord'; setTimeout(() => { a.textContent = 'Diagnostic'; }, 2500); return; }
+  try {
+    await navigator.clipboard.writeText('HLAR diagnostic\n```json\n' + JSON.stringify(d, null, 1) + '\n```');
+    a.textContent = 'Copié ✓ colle-le sur GitHub';
+  } catch (err) {
+    a.textContent = 'Copie impossible';
+  }
+  setTimeout(() => { a.textContent = 'Diagnostic'; }, 3000);
+});
 
 refresh();
 setInterval(refresh, 1500);

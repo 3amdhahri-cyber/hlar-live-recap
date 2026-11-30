@@ -16,54 +16,13 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
   /* ------------------------------------------------------------------ */
-  /* Lecture du chat                                                      */
+  /* Lecture du chat (voir chat-reader.js)                                */
   /* ------------------------------------------------------------------ */
-  function startChatObserver(onMessage) {
-    let observed = null;
-    let observer = null;
-    const seen = new WeakSet();
-    const startedAt = Date.now();
-
-    function handle(el) {
-      if (seen.has(el)) return;
-      seen.add(el);
-      el.querySelectorAll(adapter.messageSelector).forEach((c) => seen.add(c));
-      try {
-        const msg = adapter.parse(el);
-        if (msg) onMessage(msg);
-      } catch (e) { /* message illisible : on ignore */ }
-    }
-
-    function scan(node) {
-      if (node.nodeType !== Node.ELEMENT_NODE) return;
-      if (node.matches(adapter.messageSelector)) handle(node);
-      else node.querySelectorAll(adapter.messageSelector).forEach(handle);
-    }
-
-    function attach() {
-      if (observed && document.contains(observed)) return;
-      let rootEl = null;
-      for (const s of adapter.chatRootSelectors) {
-        rootEl = document.querySelector(s);
-        if (rootEl) break;
-      }
-      if (!rootEl) return;
-      if (observer) observer.disconnect();
-      observed = rootEl;
-      // Les messages déjà affichés ne comptent pas (historique).
-      rootEl.querySelectorAll(adapter.messageSelector).forEach((el) => {
-        seen.add(el);
-      });
-      observer = new MutationObserver((muts) => {
-        // Ignore la première seconde (chargement de l'historique)
-        if (Date.now() - startedAt < 1000) return;
-        for (const m of muts) m.addedNodes.forEach(scan);
-      });
-      observer.observe(rootEl, { childList: true, subtree: true });
-    }
-
-    attach();
-    setInterval(attach, 3000);
+  let reader = null;
+  function startChatReader(onMessage) {
+    reader = new HlarChatReader(adapter, onMessage);
+    reader.start();
+    return reader;
   }
 
   /* ------------------------------------------------------------------ */
@@ -72,7 +31,7 @@
   if (!isTop) {
     if (!adapter.isChatFrame()) return;
     chrome.storage.local.get('settings').then(() => {
-      startChatObserver((msg) => {
+      startChatReader((msg) => {
         try { chrome.runtime.sendMessage({ type: 'hlar:relay-chat', msg }); } catch (e) { /* extension rechargée */ }
       });
     });
@@ -340,6 +299,7 @@
       title: adapter.title(),
       hasVideo: !!video,
       recorder: recorder ? recStatus : { status: settings.autoClip ? 'waiting' : 'off', error: '' },
+      chat: reader ? reader.status() : null,
       session
     };
   }
@@ -362,6 +322,9 @@
         detector.manual();
         sendResponse(publicState());
         break;
+      case 'hlar:diagnostic':
+        sendResponse(reader ? reader.diagnostic() : { error: 'lecteur non démarré', platform: adapter.id });
+        break;
       case 'hlar:end-session':
         sendResponse({ id: endSession() });
         break;
@@ -383,7 +346,7 @@
   /* ------------------------------------------------------------------ */
   chrome.storage.local.get('settings').then((r) => {
     settings = hlarMergeSettings(r.settings);
-    startChatObserver(onMessage);
+    startChatReader(onMessage);
 
     setInterval(() => {
       if (detector) detector.tick();

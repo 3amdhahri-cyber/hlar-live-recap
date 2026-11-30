@@ -1,6 +1,6 @@
 {
   "name": "hlar-live-recap",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Extension de navigateur : moments forts, gros cadeaux, clips et résumé des lives Twitch, YouTube et TikTok. 100 % local.",
   "license": "MIT",
