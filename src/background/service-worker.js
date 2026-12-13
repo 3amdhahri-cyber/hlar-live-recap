@@ -3,9 +3,23 @@
 // raccourci clavier et notifications. Aucune requête réseau.
 
 import '../lib/defaults.js';
-import { putClip } from '../lib/db.js';
+import { putClip, pruneClips } from '../lib/db.js';
 
 const SUPPORTED = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com|tiktok\.com)\//;
+
+// Limites de sécurité (un spam ne doit pas remplir le disque)
+const MAX_CLIPS = 200;                  // les plus vieux clips sont supprimés
+const MAX_CLIP_BYTES = 300 * 1024 * 1024; // 300 Mo par clip
+const MAX_SEGMENTS = 64;
+const MAX_SESSION_CHARS = 5 * 1024 * 1024; // 5 Mo par résumé de live
+
+// Message envoyé par HLAR lui-même (pas par une autre extension ou une page)
+function fromHlar(sender) {
+  return !!sender && sender.id === chrome.runtime.id;
+}
+
+// Texte court et propre pour une notification
+const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, max);
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   const { settings } = await chrome.storage.local.get('settings');
@@ -17,7 +31,9 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 
 /* ---------------- Lives (sessions) ---------------- */
 async function saveSession(session) {
-  if (!session || !session.id) return;
+  if (!session || typeof session.id !== 'string' || !/^[\w.-]{1,200}$/.test(session.id)) return;
+  if (!Array.isArray(session.moments)) return;
+  if (JSON.stringify(session).length > MAX_SESSION_CHARS) return;
   const key = 'session:' + session.id;
   const { sessionIndex = [] } = await chrome.storage.local.get('sessionIndex');
   const entry = {
@@ -43,7 +59,7 @@ const notifTabs = new Map();
 let saveQueue = Promise.resolve();
 
 chrome.runtime.onMessage.addListener((req, sender, sendResponse) => {
-  if (!req || !req.type) return;
+  if (!req || !req.type || !fromHlar(sender)) return;
   switch (req.type) {
     case 'hlar:save-session':
       // File d'attente : évite que deux onglets écrasent l'index en même temps
@@ -64,8 +80,8 @@ chrome.runtime.onMessage.addListener((req, sender, sendResponse) => {
       chrome.notifications.create(id, {
         type: 'basic',
         iconUrl: chrome.runtime.getURL('icons/icon128.png'),
-        title: req.title || 'HLAR Live Recap',
-        message: req.message || '',
+        title: clean(req.title, 80) || 'HLAR Live Recap',
+        message: clean(req.message, 300),
         priority: 2
       });
       break;
@@ -86,23 +102,36 @@ chrome.notifications.onClicked.addListener((id) => {
 
 /* ---------------- Réception des clips (morceaux base64) ---------------- */
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name !== 'hlar-clip') return;
+  if (port.name !== 'hlar-clip' || !fromHlar(port.sender)) return;
   let meta = null;
   let parts = [];
+  let total = 0;
+  const fail = (msg) => { port.postMessage({ type: 'error', error: msg }); meta = null; parts = []; port.disconnect(); };
   port.onMessage.addListener(async (m) => {
     try {
+      if (!m || typeof m.type !== 'string') return;
       if (m.type === 'meta') {
+        const count = Number(m.count);
+        if (!m.meta || typeof m.meta.id !== 'string' || !/^clip-[\w-]{1,80}$/.test(m.meta.id)) return fail('clip invalide');
+        if (!Number.isInteger(count) || count < 1 || count > MAX_SEGMENTS) return fail('clip invalide');
+        if (!/^video\/(webm|mp4)/.test(String(m.meta.mime || ''))) return fail('format vidéo inconnu');
         meta = m.meta;
-        parts = Array.from({ length: m.count }, () => []);
+        parts = Array.from({ length: count }, () => []);
+        total = 0;
       } else if (m.type === 'chunk') {
+        if (!meta || !Number.isInteger(m.seg) || m.seg < 0 || m.seg >= parts.length || typeof m.data !== 'string') return fail('morceau invalide');
+        total += m.data.length * 0.75;
+        if (total > MAX_CLIP_BYTES) return fail('clip trop gros');
         const bin = atob(m.data);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         parts[m.seg].push(bytes);
       } else if (m.type === 'end') {
+        if (!meta) return fail('clip invalide');
         const segments = parts.map((p) => new Blob(p, { type: meta.mime }));
         await putClip(Object.assign({}, meta, { segments, size: segments.reduce((a, b) => a + b.size, 0) }));
         port.postMessage({ type: 'saved', id: meta.id });
+        pruneClips(MAX_CLIPS).catch(() => {});
       }
     } catch (e) {
       port.postMessage({ type: 'error', error: String(e && e.message || e) });
