@@ -1,5 +1,5 @@
 import { icon, icons, platformIcon } from '../ui/icons.js';
-import { $, $$, esc, enableTilt, drawMood, fmtNum, fmtDur, fmtDate, topDonors, getSession, toast } from '../ui/common.js';
+import { $, $$, esc, enableTilt, drawMood, fmtNum, fmtDur, fmtDate, topDonors, getSession, toast, safeThumb, safeFileName } from '../ui/common.js';
 import { listClips, getClip, deleteClip } from '../lib/db.js';
 import { SegmentPlayer } from '../lib/clip-player.js';
 import { renderSummaryCard, topMoments } from '../lib/summary-card.js';
@@ -134,7 +134,7 @@ function renderDetail(s) {
 
 function momentRow(m, i, compact) {
   const clip = m.clipId && clipsById.get(m.clipId);
-  const thumb = m.thumb ? `<img src="${m.thumb}" alt="">` : `<span class="noimg">${icon('flame', 28)}</span>`;
+  const thumb = safeThumb(m.thumb) ? `<img src="${safeThumb(m.thumb)}" alt="">` : `<span class="noimg">${icon('flame', 28)}</span>`;
   return `<li class="moment-row">
     <span class="thumb">${compact ? '' : thumb}${clip ? `<button class="play" data-clip="${esc(clip.id)}" aria-label="Lire le clip">${icons.play()}</button>` : ''}</span>
     <span class="mr-main"><b class="mono">${fmtDur(m.offset)}</b><span class="muted">${esc(m.reason)}</span></span>
@@ -148,13 +148,13 @@ $('#detail').addEventListener('click', async (e) => {
   if (!current) return;
   if (e.target.closest('#dl-card')) {
     const c = await renderSummaryCard(current);
-    c.toBlob((b) => download(b, `hlar-resume-${current.channel}.png`), 'image/png');
+    c.toBlob((b) => download(b, `hlar-resume-${safeFileName(current.channel, 'live')}.png`), 'image/png');
   }
   if (e.target.closest('#share-native')) {
     const c = await renderSummaryCard(current);
     c.toBlob(async (b) => {
       const caption = buildCaption({ channel: current.channel, platform: current.platform, reason: 'Résumé du live' });
-      const file = new File([b], `hlar-resume-${current.channel}.png`, { type: 'image/png' });
+      const file = new File([b], `hlar-resume-${safeFileName(current.channel, 'live')}.png`, { type: 'image/png' });
       if (!(await nativeShare(file, caption))) {
         download(b, file.name);
         await copyText(caption);
@@ -167,7 +167,7 @@ $('#detail').addEventListener('click', async (e) => {
     const c = await renderSummaryCard(current);
     c.toBlob(async (b) => {
       const caption = buildCaption({ channel: current.channel, platform: current.platform, reason: 'Résumé du live' });
-      await shareTo(sb.dataset.p, b, `hlar-resume-${current.channel}.png`, caption);
+      await shareTo(sb.dataset.p, b, `hlar-resume-${safeFileName(current.channel, 'live')}.png`, caption);
       toast('Image enregistrée, légende copiée : colle-la sur la page qui vient de s\'ouvrir.');
     }, 'image/png');
   }
@@ -200,7 +200,7 @@ async function renderClips() {
   grid.innerHTML = clips.map((c) => {
     const dur = (c.durations || []).reduce((a, b) => a + b, 0);
     return `<article class="card tilt clip-card">
-      <div class="clip-thumb">${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<button class="play" data-clip="${esc(c.id)}" aria-label="Lire">${icons.play()}</button><span class="dur">${fmtDur(dur).replace(/^00:/, '')}</span></div>
+      <div class="clip-thumb">${safeThumb(c.thumb) ? `<img src="${safeThumb(c.thumb)}" alt="">` : ''}<button class="play" data-clip="${esc(c.id)}" aria-label="Lire">${icons.play()}</button><span class="dur">${fmtDur(dur).replace(/^00:/, '')}</span></div>
       <div class="clip-info">${platformIcon(c.platform, 20)}<b class="ellipsis">${esc(c.channel)}</b><small class="muted">${fmtDate(c.createdAt)}</small></div>
       <p class="muted small ellipsis">${esc(c.reason || '')}</p>
       <div class="row">

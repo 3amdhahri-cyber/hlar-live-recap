@@ -1,5 +1,5 @@
 import { icon, icons, platformIcon } from '../ui/icons.js';
-import { $, $$, esc, toast, fmtDate, fmtDur } from '../ui/common.js';
+import { $, $$, esc, toast, fmtDate, fmtDur, safeThumb } from '../ui/common.js';
 import { getClip, listClips } from '../lib/db.js';
 import { SegmentPlayer } from '../lib/clip-player.js';
 import { download, nativeShare, buildCaption, shareTo, UPLOAD_PAGES } from '../lib/share.js';
@@ -645,7 +645,7 @@ async function showPicker() {
   const clips = await listClips();
   $('#pick-grid').innerHTML = clips.length ? clips.map((c) => `
     <a class="card tilt clip-card" href="editor.html?clip=${encodeURIComponent(c.id)}">
-      <div class="clip-thumb">${c.thumb ? `<img src="${c.thumb}" alt="">` : ''}<span class="play">${icons.play()}</span></div>
+      <div class="clip-thumb">${safeThumb(c.thumb) ? `<img src="${safeThumb(c.thumb)}" alt="">` : ''}<span class="play">${icons.play()}</span></div>
       <div class="clip-info">${platformIcon(c.platform, 20)}<b class="ellipsis">${esc(c.channel)}</b><small class="muted">${fmtDate(c.createdAt)}</small></div>
       <p class="muted small ellipsis">${esc(c.reason || '')}</p>
     </a>`).join('') : `<div class="card empty">${icon('camera', 60)}<h2>Pas encore de clip</h2><p class="muted">Ouvre un live : les clips arrivent ici automatiquement. Tu peux aussi importer une vidéo.</p></div>`;

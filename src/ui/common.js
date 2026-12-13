@@ -7,6 +7,17 @@ export function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Miniature sûre : seulement une image "data:" créée par HLAR, sinon rien.
+export function safeThumb(src) {
+  return typeof src === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src) ? src : '';
+}
+
+// Nom de fichier sûr (pas de / \\ : * ? " < > | ni caractères invisibles)
+export function safeFileName(name, fallback) {
+  const s = String(name || '').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]+/g, '_').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 80);
+  return s || fallback || 'hlar';
+}
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Effet 3D : la carte s'incline selon la position de la souris.

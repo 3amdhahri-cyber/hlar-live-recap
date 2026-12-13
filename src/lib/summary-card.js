@@ -19,7 +19,7 @@ function svgImage(svg, size) {
 
 function dataImage(src) {
   return new Promise((resolve) => {
-    if (!src) return resolve(null);
+    if (typeof src !== 'string' || !/^data:image\//.test(src)) return resolve(null);
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);

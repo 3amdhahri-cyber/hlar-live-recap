@@ -11,6 +11,14 @@
   if (!adapter) return;
 
   const isTop = window.top === window;
+
+  // Sécurité : le chat YouTube (iframe) peut être intégré sur n'importe quel
+  // site. On ne le lit que s'il est ouvert dans une page youtube.com.
+  if (!isTop) {
+    const anc = location.ancestorOrigins;
+    const topOrigin = anc && anc.length ? anc[anc.length - 1] : (document.referrer ? new URL(document.referrer).origin : '');
+    if (topOrigin !== location.origin) return;
+  }
   let settings = hlarMergeSettings();
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -187,7 +195,9 @@
   function onGift(g) {
     ensureSession();
     const name = g.user || 'Anonyme';
-    session.donors[name] = (session.donors[name] || 0) + g.gift.amount;
+    // hasOwnProperty : un pseudo comme "constructor" ou "__proto__" ne casse pas le classement
+    const prev = Object.prototype.hasOwnProperty.call(session.donors, name) ? Number(session.donors[name]) || 0 : 0;
+    if (name !== '__proto__') session.donors[name] = prev + g.gift.amount;
     const entry = { t: g.t, user: name, amount: g.gift.amount, unit: g.gift.unit, label: g.gift.label, estimated: !!g.gift.estimated };
     session.gifts.push(entry);
     if (session.gifts.length > 300) session.gifts = session.gifts.sort((a, b) => b.amount - a.amount).slice(0, 200).sort((a, b) => a.t - b.t);
@@ -210,6 +220,7 @@
     recorder.start();
   }
 
+  let lastAutoClipAt = 0;
   function requestClip(moment) {
     ensureRecorder();
     if (!recorder) return;
@@ -220,6 +231,11 @@
       else { moment.clipFollow = twin.id; moment.clipPending = true; }
       return;
     }
+    // Anti-spam : au plus un clip automatique par délai (réglage "cooldown").
+    // Seul le bouton / raccourci "Créer un clip" passe toujours.
+    const now = Date.now();
+    if (moment.kind !== 'manual' && now - lastAutoClipAt < (settings.cooldownSec || 30) * 1000) return;
+    if (moment.kind !== 'manual') lastAutoClipAt = now;
     const ok = recorder.requestClip(moment);
     if (ok) {
       moment.clipPending = true;

@@ -55,6 +55,14 @@ export const listClips = () => tx('clips', 'readonly', (s) => reqP(s.getAll()))
 export const listClipsBySession = (sessionId) => tx('clips', 'readonly',
   (s) => reqP(s.index('sessionId').getAll(sessionId)));
 
+// Garde seulement les `max` clips les plus récents (protège le disque).
+export const pruneClips = (max) => tx('clips', 'readwrite', async (s) => {
+  const keys = await reqP(s.index('createdAt').getAllKeys()); // du plus vieux au plus récent
+  const extra = keys.length - max;
+  for (let i = 0; i < extra; i++) s.delete(keys[i]);
+  return Math.max(0, extra);
+});
+
 export const putExport = (e) => tx('exports', 'readwrite', (s) => reqP(s.put(e)));
 export const getExport = (id) => tx('exports', 'readonly', (s) => reqP(s.get(id)));
 
