@@ -6,9 +6,11 @@ Images de ce dossier :
 |---|---|---|
 | `icone.png` | 1024 × 1024 | Logo officiel (rendu du logo vectoriel `src/ui/icons.js`, fond transparent) |
 | `couverture.png` | 1920 × 1080 | Logo, slogan, page « Résumés » et popup |
-| `etape-1.png` à `etape-5.png` | 1280 × 800 | Vraies captures de l'extension (version 1.0.1) |
+| `etape-1.png` à `etape-5.png` | 1280 × 800 | Vraies captures de l'extension (version 1.0.3) |
 
 Note sur les captures : l'extension a été lancée pour de vrai dans Chromium, sur une **page de live simulée** (vidéo et chat de démonstration, pseudos « Spectateur 1 », « Spectateur 2 »…, chaîne « chaine_demo »). Aucun vrai streamer, spectateur ou visage n'apparaît.
+
+Infos communes : site https://hlar.de · contact contact@hlar.de · âge minimum 18 ans · gratuit, sans publicité ni achat dans l'extension.
 
 ---
 
@@ -36,6 +38,10 @@ HLAR Live Recap est une extension gratuite et open source pour les spectateurs d
 - Autres navigateurs basés sur Chromium (Opera, Vivaldi…) : À CONFIRMER, pas testés.
 - Firefox : pas encore compatible.
 - Ordinateur uniquement : l'extension ne fonctionne pas dans les applications mobiles.
+
+### Âge et contact
+
+Réservé aux 18 ans et plus. Contact : contact@hlar.de
 
 ### Comment l'utiliser
 
@@ -73,6 +79,10 @@ HLAR Live Recap ist eine kostenlose Open-Source-Erweiterung für Zuschauer von L
 - Andere Chromium-Browser (Opera, Vivaldi…): À CONFIRMER, nicht getestet.
 - Firefox: noch nicht kompatibel.
 - Nur am Computer: in den mobilen Apps funktioniert die Erweiterung nicht.
+
+### Alter und Kontakt
+
+Nur ab 18 Jahren. Kontakt: contact@hlar.de
 
 ### So funktioniert es
 
@@ -112,6 +122,10 @@ HLAR Live Recap is a free, open source extension for viewers of Twitch, YouTube 
 - Other Chromium browsers (Opera, Vivaldi…): À CONFIRMER, not tested.
 - Firefox: not compatible yet.
 - Desktop only: the extension does not work inside the mobile apps.
+
+### Age and contact
+
+For ages 18 and over. Contact: contact@hlar.de
 
 ### How to use it
 

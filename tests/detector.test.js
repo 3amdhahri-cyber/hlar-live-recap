@@ -32,9 +32,9 @@ d.addMessage({ user: 'z', text: 'GIVEAWAY à 22h !', emotes: [] }, t);
 assert.ok(moments.some((m) => m.kind === 'keyword'), 'mot-clé détecté');
 
 // Cadeau
-d.addMessage({ user: 'GalaxyDream', text: 'Galaxy', emotes: [], gift: { amount: 10000, unit: 'Coins', label: 'Interstellar' } }, t);
+d.addMessage({ user: 'Spectateur 1', text: 'Galaxy', emotes: [], gift: { amount: 10000, unit: 'Coins', label: 'Interstellar' } }, t);
 assert.strictEqual(gifts.length, 1);
-assert.strictEqual(gifts[0].user, 'GalaxyDream');
+assert.strictEqual(gifts[0].user, 'Spectateur 1');
 
 // Montants
 console.log('OK —', moments.length, 'moments :', moments.map((m) => m.reason).join(' | '));

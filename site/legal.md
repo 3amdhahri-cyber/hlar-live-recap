@@ -1,8 +1,12 @@
 # HLAR Live Recap — base pour les pages légales de hlar.de
 
-Ce document décrit ce que fait **vraiment** l'extension, d'après le code de la branche `main` (version **1.0.1**, `manifest.json`). Chaque point donne le fichier qui le prouve. Ce n'est pas un texte juridique validé : tout ce qui est marqué **À CONFIRMER** doit être vérifié (par toi ou par un juriste) avant la mise en ligne.
+Ce document décrit ce que fait **vraiment** l'extension, d'après son code (version **1.0.3**, `manifest.json`, qui contient aussi les corrections de sécurité de la v1.0.2). Chaque point donne le fichier qui le prouve. Ce n'est pas un texte juridique validé : ce qui est marqué **À CONFIRMER** doit être vérifié avant d'être présenté comme sûr.
 
-> La correction de sécurité v1.0.2 (pull request #3) n'est **pas encore fusionnée** dans `main`. Les points qui changent avec elle sont signalés.
+- Site : https://hlar.de
+- Contact : contact@hlar.de
+- Âge minimum : 18 ans
+
+Les textes prêts à coller sur le site (confidentialité FR/DE, modèle d'Impressum, cookies, droits d'auteur) sont dans `site/textes-site.md`.
 
 ---
 
@@ -24,7 +28,7 @@ Fichier : `manifest.json`, lignes 30-36.
 | Permission | Pourquoi | Preuve dans le code |
 |---|---|---|
 | `storage` | Enregistrer les réglages et les résumés des lives dans `chrome.storage.local`. | `src/background/service-worker.js` (fonction `saveSession`), `src/pages/options.js` (fonction `save`) |
-| `unlimitedStorage` | Les clips vidéo sont lourds : sans elle, le navigateur limiterait la place. Les clips vont dans IndexedDB. | `src/lib/db.js` (base `hlar-live-recap`, magasin `clips`) |
+| `unlimitedStorage` | Les clips vidéo sont lourds : sans elle, le navigateur limiterait la place. Les clips vont dans IndexedDB, avec un maximum de 200 clips (les plus vieux sont effacés). | `src/lib/db.js` (`pruneClips`), `src/background/service-worker.js` (`MAX_CLIPS = 200`, ligne 11) |
 | `notifications` | Alerte « Un moment fort vient d'arriver » quand l'utilisateur est sur un autre onglet (réglage activé par défaut, désactivable). | `src/background/service-worker.js` (`chrome.notifications.create`), `src/content/main.js` (`document.hidden && settings.notifyWhenAway`) |
 | `https://www.twitch.tv/*` | Lire le chat et la vidéo des lives Twitch. | `src/content/adapters/twitch.js` |
 | `https://www.youtube.com/*` | Lire le chat (y compris l'iframe `live_chat`) et la vidéo des lives YouTube. | `src/content/adapters/youtube.js`, `manifest.json` lignes 56-71 |
@@ -39,7 +43,8 @@ Autres éléments du manifest :
 ## 3. Sites où l'extension fonctionne
 
 - Uniquement `https://www.twitch.tv/*`, `https://www.youtube.com/*` et `https://www.tiktok.com/*` (`manifest.json`, `content_scripts.matches`), plus l'iframe `https://www.youtube.com/live_chat*`.
-- Chaque adaptateur vérifie aussi le domaine : `matchesHost()` dans `src/content/adapters/twitch.js` (ligne 17), `youtube.js` (ligne 15), `tiktok.js` (ligne 108).
+- Chaque adaptateur vérifie aussi le domaine : `matchesHost()` dans `src/content/adapters/twitch.js` (ligne 43), `youtube.js` (ligne 15), `tiktok.js` (ligne 131).
+- Le chat YouTube intégré sur un autre site n'est pas lu : l'iframe n'est lue que dans une page youtube.com (`src/content/main.js`, ligne 18, `ancestorOrigins`).
 - Le script est chargé sur **toutes les pages** de ces 3 sites, pas seulement les lives. Il ne crée un résumé que quand des messages de chat arrivent (`src/content/main.js`, fonction `onMessage`).
 - Pas de version mobile (`m.youtube.com`, applications mobiles) : seule l'adresse `www.` est couverte.
 
@@ -52,10 +57,10 @@ Tout est lu dans la page affichée (le DOM), sans API.
 | Donnée lue | Où | Preuve |
 |---|---|---|
 | Messages du chat : pseudo, texte, emotes (texte alternatif des images) | page du live | `src/content/chat-reader.js`, `src/content/adapters/*.js` (fonction `parse`), `src/content/adapters/common.js` (`genericParse`) |
-| Cadeaux : pseudo du donateur, montant, nom du cadeau | page du live | `src/content/adapters/twitch.js` (Bits, abonnements offerts), `youtube.js` (Super Chats, abonnements offerts), `tiktok.js` (cadeaux, bandeaux de cadeaux) |
+| Cadeaux : pseudo du donateur, montant, nom du cadeau (seulement les vrais éléments de cadeau de la plateforme, jamais du texte tapé dans le chat) | page du live | `src/content/adapters/twitch.js` (images cheermote, notices d'abonnements), `youtube.js` (Super Chats, abonnements offerts), `tiktok.js` (cadeaux, bandeaux de cadeaux) |
 | Nom de la chaîne (dans l'adresse) et titre du live | page du live | fonctions `channel()` et `title()` des adaptateurs |
 | Image et son de la vidéo du live (lecteur `<video>`) | lecteur vidéo de la page | `src/content/recorder.js` (`captureStream` + `MediaRecorder`) |
-| Vidéo importée par l'utilisateur depuis son ordinateur (éditeur) | fichier choisi par l'utilisateur | `src/pages/editor.js` (`#file-input`, ligne 654) |
+| Vidéo importée par l'utilisateur depuis son ordinateur (éditeur) | fichier choisi par l'utilisateur | `src/pages/editor.js` (`#file-input`, ligne 655) |
 
 Le texte des messages n'est gardé qu'en mémoire, quelques secondes, pour calculer les pics (`src/content/detector.js` : fenêtre `windowSec`, nettoyage après 3 minutes). Il n'est **pas** enregistré tel quel.
 
@@ -68,11 +73,11 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 ### `chrome.storage.local`
 - `settings` : réglages (sensibilité, mots-clés perso, seuils, options de clips et d'alertes). `src/lib/defaults.js`, `src/pages/options.js`.
 - `session:<id>` : un résumé par live (`src/content/main.js`, fonction `newSession`) avec :
-  - plateforme, **nom de la chaîne**, titre, **adresse de la page** (`url: location.href`, ligne 61), heures de début et de fin, nombre de messages ;
-  - moments forts : heure, raison (ex. « Réactions : OMG, GG », « Gros cadeau : 1 000 Bits par <pseudo> »), **pseudo** lié au moment s'il y en a un (ligne 163), et une **miniature JPEG de la vidéo** (ligne 165) ;
-  - cadeaux : **pseudo du donateur**, montant, unité (lignes 190-192), et le classement des donateurs (`donors`) ;
+  - plateforme, **nom de la chaîne**, titre, **adresse de la page** (`url: location.href`, ligne 69), heures de début et de fin, nombre de messages ;
+  - moments forts : heure, raison (ex. « Réactions : OMG, GG », « Gros cadeau : 1 000 Bits par <pseudo> »), **pseudo** lié au moment s'il y en a un (ligne 171), et une **miniature JPEG de la vidéo** (ligne 173) ;
+  - cadeaux : **pseudo du donateur**, montant, unité (lignes 200-202), et le classement des donateurs (`donors`) ;
   - courbe d'ambiance (nombre de messages par tranche de 10 s).
-- `sessionIndex` : la liste des lives (500 au maximum). `src/background/service-worker.js`.
+- `sessionIndex` : la liste des lives (500 au maximum, 5 Mo maximum par résumé). `src/background/service-worker.js` (lignes 14 et 36).
 
 ### IndexedDB (base `hlar-live-recap`)
 - Magasin `clips` : les **clips vidéo avec le son** (format WebM), la miniature, le nom de la chaîne, le titre et la raison du moment. `src/lib/db.js`, `src/background/service-worker.js` (`putClip`), `src/content/main.js` (`onClipReady`).
@@ -81,7 +86,7 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 ### Sur le disque de l'utilisateur (seulement s'il clique)
 - Vidéo exportée (MP4 ou WebM), carte résumé PNG, fichier JSON d'export : enregistrés par le navigateur comme un téléchargement normal (`src/lib/share.js` fonction `download`, `src/pages/options.js` `#export-json`).
 
-**À noter** : sur `main`, aucune limite de nombre de clips. La limite de 200 clips arrive avec la pull request #3 (pas encore fusionnée).
+Limites : 200 clips au maximum (les plus vieux sont effacés), 300 Mo par clip, un clip automatique au maximum par délai « cooldown » (30 s par défaut). `src/background/service-worker.js` (lignes 11-13), `src/content/main.js` (`lastAutoClipAt`).
 
 ---
 
@@ -90,7 +95,7 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 - **Rien n'est envoyé** à HLAR ni à un serveur : il n'y a pas de serveur HLAR (voir point 1).
 - Seuls échanges, tous **à l'intérieur du navigateur** : messages entre la page du live, le service worker et les pages de l'extension (`chrome.runtime.sendMessage`, `chrome.runtime.connect` dans `src/content/main.js` et `src/background/service-worker.js`).
 - **Partage** (action volontaire de l'utilisateur) : la vidéo est téléchargée sur son ordinateur, la légende est copiée dans le presse-papiers, puis la page d'envoi de TikTok, YouTube, Instagram ou X s'ouvre (`src/lib/share.js`, `shareTo`). C'est **l'utilisateur** qui publie. Le menu « Partager » du système peut aussi être proposé (`nativeShare`).
-- **Diagnostic** (lien en bas de la popup, action volontaire) : copie dans le presse-papiers la structure du chat pour signaler un bug sur GitHub (`src/popup/popup.js` ligne 140, `src/content/chat-reader.js` fonction `diagnostic`). **Attention** : sur `main`, ce texte contient des extraits du chat (pseudos et messages de spectateurs) et l'adresse de la page. La pull request #3 masque les pseudos et les messages.
+- **Diagnostic** (lien en bas de la popup, action volontaire) : copie dans le presse-papiers la structure du chat pour signaler un bug sur GitHub (`src/popup/popup.js` ligne 140, `src/content/chat-reader.js` fonction `diagnostic`). Les textes sont **masqués** (lettres → « x », chiffres → « 0 ») : aucun pseudo ni message de spectateur n'est copié (`src/content/chat-reader.js`, fonctions `mask` et `cleanHtml`). Le diagnostic contient l'adresse de la page sans les paramètres (`location.origin + location.pathname`).
 
 ---
 
@@ -98,11 +103,14 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 
 - L'extension **lit** les pseudos et les messages des spectateurs affichés dans le chat (point 4).
 - Elle **enregistre** localement les pseudos des donateurs et le pseudo lié à certains moments (point 5), mais pas le texte des messages.
-- Ces pseudos **peuvent sortir de l'ordinateur** seulement si l'utilisateur partage :
-  - la **carte résumé** (PNG 1080 × 1350) affiche le top 3 des donateurs avec leur pseudo (`src/lib/summary-card.js`, ligne 202) ;
-  - la **légende** peut contenir la raison du moment, par exemple « Gros cadeau … par <pseudo> », et le nom de la chaîne en hashtag (`src/lib/share.js`, `buildCaption`) ;
-  - le **diagnostic** (voir point 6).
-- **À CONFIRMER** (juriste) : en Europe (RGPD), un pseudo peut être une donnée personnelle. Comme tout reste chez l'utilisateur, l'usage privé est probablement couvert par l'exception « usage personnel », mais la publication d'une carte avec des pseudos ne l'est peut-être pas. Idée possible (non faite) : une option pour masquer les pseudos sur la carte.
+- **Par défaut, aucun pseudo de spectateur ne sort de l'ordinateur** quand l'utilisateur partage :
+  - la **carte résumé** (PNG 1080 × 1350) affiche « Donateur 1, 2, 3 » au lieu des pseudos, et retire « par <pseudo> » des raisons (`src/lib/summary-card.js`, fonction `showPseudos`, ligne 228) ;
+  - la **légende** partagée retire « par <pseudo> » (`src/lib/share.js`, `buildCaption` ; `src/lib/defaults.js`, `hlarStripPseudo`) ;
+  - le **diagnostic** masque tous les textes (point 6).
+- L'utilisateur peut choisir de montrer les pseudos : Réglages → Vie privée → « Montrer les pseudos des spectateurs… » (réglage `sharePseudos`, désactivé par défaut, `src/lib/defaults.js`, `src/pages/options.html`). Le texte sous la case lui demande d'avoir l'accord des personnes.
+- Le **nom de la chaîne** (du streamer) reste dans la légende sous forme de hashtag (`src/lib/share.js`, `buildCaption`).
+- Dans l'extension elle-même (popup, page Résumés), les pseudos restent visibles : ces pages ne sont vues que par l'utilisateur sur son ordinateur.
+- **À CONFIRMER** (juriste) : en Europe (RGPD), un pseudo peut être une donnée personnelle. Le traitement reste chez l'utilisateur (usage personnel) et rien n'est envoyé à HLAR.
 
 ---
 
@@ -123,7 +131,7 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 - L'extension facilite la publication de ces clips sur TikTok, YouTube, Instagram et X (point 6).
 - **À CONFIRMER** (juriste) : texte à mettre sur le site, par exemple « Les clips sont pour un usage personnel. Avant de publier un clip, demande l'accord du streamer et respecte les règles de la plateforme. HLAR ne publie rien à ta place. »
 - **À CONFIRMER** : les conditions d'utilisation de Twitch, YouTube et TikTok sur l'enregistrement d'un live et la lecture automatique de la page.
-- **À CONFIRMER** : l'extension dessine les logos Twitch, YouTube, TikTok, Instagram et X (`src/ui/icons.js`, lignes 179-215). Ce sont des marques de ces sociétés : vérifier si leur usage sur le site est permis.
+- **À CONFIRMER** : l'extension dessine les logos Twitch, YouTube, TikTok, Instagram et X (`src/ui/icons.js`, à partir de la ligne 179). Ce sont des marques de ces sociétés : vérifier si leur usage sur le site est permis.
 
 ---
 
@@ -152,7 +160,7 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 ## 12. Publicité
 
 - **Aucune publicité** dans l'extension (rien dans le code).
-- **À CONFIRMER** pour le site hlar.de lui-même : si tu ajoutes Google AdSense (idée notée pour plus tard), le site aura besoin d'une bannière cookies et d'une politique de confidentialité **du site**, différente de celle de l'extension.
+- Le site hlar.de : s'il affiche de la publicité (Google AdSense), il lui faut un bandeau de consentement aux cookies **avant** tout cookie publicitaire (en Allemagne : § 25 TDDDG) et une politique de confidentialité **du site**. Texte de base dans `site/textes-site.md`. **À CONFIRMER** : la pub est-elle déjà en ligne sur hlar.de ?
 
 ---
 
@@ -165,8 +173,9 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 
 ## 14. Âge conseillé
 
-- Aucun contrôle d'âge dans le code.
-- **À CONFIRMER** : l'âge à indiquer. L'extension montre le contenu des lives Twitch, YouTube et TikTok, qui ont leurs propres âges minimum (à vérifier sur leurs conditions). Proposition à valider : le même âge minimum que la plateforme regardée.
+- **18 ans et plus** (décision du responsable du projet).
+- Raison : l'extension enregistre et permet de partager des extraits de lives (contenu de tiers, droits d'auteur, cadeaux payants des plateformes).
+- Le code ne contrôle pas l'âge : l'âge est indiqué sur le site et dans la fiche de l'extension.
 
 ---
 
@@ -182,8 +191,9 @@ Tout est enregistré **dans le navigateur de l'utilisateur**, dans l'espace rés
 
 ---
 
-## 16. Ce qui manque pour des pages légales complètes
+## 16. Ce qui reste à faire
 
-- **Impressum** (obligatoire pour un site en `.de`) : nom, adresse, e-mail du responsable. À mettre **en dehors de ce dépôt public**.
-- **Contact** pour les questions de vie privée : À CONFIRMER (adresse e-mail ? issues GitHub ?).
-- Validation par un juriste des points marqués À CONFIRMER.
+- **Impressum** (obligatoire pour un site en `.de`, § 5 DDG) : il faut un nom et une adresse postale où l'on peut te joindre, plus l'e-mail contact@hlar.de. Modèle avec des cases à remplir dans `site/textes-site.md`. Ton nom et ton adresse vont **uniquement sur le site**, jamais dans ce dépôt public.
+- Validation par un juriste des points marqués À CONFIRMER (droits d'auteur, conditions des plateformes, logos des marques).
+- Autres navigateurs Chromium (Opera, Vivaldi) : pas testés.
+- Interface de l'extension en allemand et en anglais : pas encore traduite (tout est en français).

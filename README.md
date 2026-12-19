@@ -73,6 +73,8 @@ L'extension n'est pas encore sur le Chrome Web Store. Installation en 1 minute :
 - L'extension lit uniquement la page du live ouverte dans **ton** navigateur.
 - Les résumés sont stockés dans `chrome.storage`, les clips dans IndexedDB : **tout reste sur ton ordinateur**.
 - Tu peux tout exporter ou tout effacer depuis les réglages.
+- Par défaut, la carte résumé et la légende partagée ne montrent **aucun pseudo de spectateur** (« Donateur 1, 2, 3 »). Tu peux changer ça dans les réglages.
+- Réservé aux **18 ans et plus**. Site : [hlar.de](https://hlar.de) · contact : contact@hlar.de
 - Permissions demandées : `storage` / `unlimitedStorage` (sauvegarde locale), `notifications` (alerte quand tu es absent), et l'accès aux pages `twitch.tv`, `youtube.com`, `tiktok.com`.
 
 ## ⚠️ Limites connues (V1)
