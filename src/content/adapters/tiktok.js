@@ -12,6 +12,8 @@
 (function (root) {
   const U = root.HLAR_ADAPTER_UTILS;
   const GIFT_COINS = root.HLAR_TIKTOK_GIFT_COINS || {};
+  const MAX_COMBO = 9999;          // limite de sécurité (combo x9999)
+  const MAX_UNIT_COINS = 50000;    // le plus cher des cadeaux TikTok ≈ 44 999 pièces
 
   function coinsFor(name) {
     const n = (name || '').toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -73,7 +75,7 @@
     }
     if (!matched && !forceGift) return null;
     const countM = full.match(/[x×]\s*(\d+)/i);
-    const count = countM ? parseInt(countM[1], 10) : 1;
+    const count = Math.min(countM ? parseInt(countM[1], 10) : 1, MAX_COMBO);
     // Nom du cadeau : texte trouvé, sinon alt de l'image
     const alts = el ? U.imgAlts(el).filter((a) => a.toLowerCase() !== (user || '').toLowerCase()) : [];
     if (user && name.toLowerCase().startsWith(user.toLowerCase())) name = name.slice(user.length).trim();
@@ -82,6 +84,7 @@
     let unitCoins = coinsFor(name) || alts.map(coinsFor).find(Boolean) || 0;
     const coinM = full.match(/(\d[\d\s.,]*)\s*(?:coins?|pièces?|münzen|monedas|moedas|monete|جوهرة|عملة)/i);
     if (coinM) unitCoins = U.parseAmount(coinM[1]) / Math.max(1, count) || unitCoins;
+    unitCoins = Math.min(unitCoins, MAX_UNIT_COINS);
     if (!matched && !unitCoins && !countM) return null;
     const n = dedupe(user, name, count);
     if (!n) return { duplicate: true };
@@ -93,12 +96,32 @@
     };
   }
 
+  // Sécurité : un spectateur peut écrire "sent Universe x 99" dans le chat.
+  // On ne lit un cadeau que si la ligne est un vrai cadeau TikTok : bloc
+  // cadeau connu (forceGift) ou image de cadeau dans la ligne.
+  function hasGiftImage(el, user) {
+    if (!el || !el.querySelectorAll) return false;
+    return Array.from(el.querySelectorAll('img')).some((img) => {
+      const src = img.getAttribute('src') || '';
+      const alt = (img.getAttribute('alt') || '').trim();
+      if (/gift/i.test(src)) return true;
+      return !!alt && alt.toLowerCase() !== (user || '').toLowerCase() && coinsFor(alt) > 0;
+    });
+  }
+
   function finish(user, text, emotes, full, el, forceGift) {
-    const gift = giftFromText(full, user, el, forceGift);
+    const gift = (forceGift || hasGiftImage(el, user)) ? giftFromText(full, user, el, forceGift) : null;
     if (gift && gift.duplicate) return { user, text: full, emotes, system: true };
     if (!gift && full.length < 160 && SYSTEM_RE.test(full)) return { user, text: full, emotes, system: true };
     if (!text && !gift) return null;
     return { user, text: gift ? full : text, emotes, gift };
+  }
+
+  // Message de chat normal : jamais de cadeau
+  function finishChat(user, text, emotes, full) {
+    if (full.length < 160 && SYSTEM_RE.test(full) && !text) return { user, text: full, emotes, system: true };
+    if (!text) return null;
+    return { user, text, emotes };
   }
 
   root.HLAR_ADAPTERS.push({
@@ -143,7 +166,11 @@
         const g = U.genericParse(el);
         if (g) { user = user || g.user; text = text || g.text; }
       }
-      const isGiftEl = el.matches('[data-e2e="gift-message"], [class*="Gift"]') || !!el.querySelector('[class*="Gift"]');
+      // Un message de chat normal (texte tapé par un spectateur) n'est jamais un cadeau
+      // (sauf si la ligne contient une vraie image de cadeau).
+      const isChatMsg = el.matches('[data-e2e="chat-message"]') && !!commentEl && !hasGiftImage(el, user);
+      const isGiftEl = !isChatMsg && (el.matches('[data-e2e="gift-message"], [class*="Gift"]') || !!el.querySelector('[data-e2e="gift-message"], [class*="GiftMessage"]'));
+      if (isChatMsg) return finishChat(user, text, emotes, full);
       return finish(user, text, emotes, full, el, isGiftEl);
     },
 
