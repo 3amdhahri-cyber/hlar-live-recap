@@ -30,13 +30,27 @@
     return parts.join(' > ');
   }
 
-  // Version allégée d'un élément pour le diagnostic (sans images ni styles)
+  // Cache le texte (pseudos, messages des spectateurs) : on garde seulement
+  // la forme (lettres -> "x", chiffres -> "0"), pour que le diagnostic
+  // puisse être publié sur GitHub sans dévoiler les messages des gens.
+  function mask(str) {
+    return String(str || '').replace(/\p{L}/gu, 'x').replace(/\p{N}/gu, '0');
+  }
+
+  // Version allégée et anonyme d'un élément pour le diagnostic
   function cleanHtml(el) {
     const c = el.cloneNode(true);
     c.querySelectorAll('svg, style, script').forEach((x) => x.remove());
-    c.querySelectorAll('*').forEach((x) => {
+    const walker = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) n.textContent = mask(n.textContent);
+    [c, ...c.querySelectorAll('*')].forEach((x) => {
       x.removeAttribute('style');
-      if (x.tagName === 'IMG') { x.removeAttribute('src'); x.removeAttribute('srcset'); }
+      for (const a of Array.from(x.attributes)) {
+        const n = a.name.toLowerCase();
+        if (n === 'class' || n === 'id' || n === 'data-e2e' || n === 'role') continue; // structure : on garde
+        if (n === 'src' || n === 'srcset' || n === 'href') x.removeAttribute(a.name);
+        else x.setAttribute(a.name, mask(a.value)); // alt, title, aria-label, data-… : masqués
+      }
     });
     return c.outerHTML.replace(/\s+/g, ' ').slice(0, 1500);
   }
