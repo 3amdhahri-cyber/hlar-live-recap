@@ -1,5 +1,5 @@
 import { icon, icons, platformIcon } from '../ui/icons.js';
-import { $, $$, esc, toast, fmtDate, fmtDur, safeThumb } from '../ui/common.js';
+import { $, $$, esc, toast, fmtDate, fmtDur, safeThumb, getSettings } from '../ui/common.js';
 import { getClip, listClips } from '../lib/db.js';
 import { SegmentPlayer } from '../lib/clip-player.js';
 import { download, nativeShare, buildCaption, shareTo, UPLOAD_PAGES } from '../lib/share.js';
@@ -590,7 +590,8 @@ $('#export').addEventListener('click', async () => {
   $('#caption').value = buildCaption({
     channel: state.clip && state.clip.channel,
     platform: state.clip && state.clip.platform,
-    reason: state.clip && state.clip.reason ? state.clip.reason.replace(/^Pic du chat.*?·\s*/, '') : ''
+    reason: state.clip && state.clip.reason ? state.clip.reason.replace(/^Pic du chat.*?·\s*/, '') : '',
+    showPseudos: !!(await getSettings()).sharePseudos
   });
   toast(`Vidéo prête (${ext.toUpperCase()}, ${(blob.size / 1e6).toFixed(1)} Mo) ✓`);
 });

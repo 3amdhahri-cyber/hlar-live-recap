@@ -35,7 +35,9 @@ export async function copyText(text) {
   }
 }
 
-export function buildCaption({ channel, platform, reason, extra }) {
+export function buildCaption({ channel, platform, reason, extra, showPseudos }) {
+  // Par défaut, pas de pseudo de spectateur dans la légende publiée
+  if (!showPseudos && globalThis.hlarStripPseudo) reason = globalThis.hlarStripPseudo(reason);
   const plat = (globalThis.HLAR_PLATFORM_LABEL || {})[platform] || '';
   const tags = ['#HLAR', '#HLARLiveRecap', '#live', '#clip'];
   if (plat) tags.push('#' + plat.replace(/\s/g, ''));

@@ -82,7 +82,19 @@ export function topMoments(session, n) {
   return (session.moments || []).slice().sort((a, b) => b.score - a.score).slice(0, n || 5).sort((a, b) => a.t - b.t);
 }
 
+// Réglage "sharePseudos" : par défaut, aucun pseudo de spectateur sur la carte.
+async function showPseudos() {
+  try {
+    const { settings } = await chrome.storage.local.get('settings');
+    return !!globalThis.hlarMergeSettings(settings).sharePseudos;
+  } catch (e) {
+    return false;
+  }
+}
+
 export async function renderSummaryCard(session, canvas) {
+  const pseudos = await showPseudos();
+  const reasonOf = (m) => (pseudos ? m.reason : globalThis.hlarStripPseudo(m.reason));
   canvas = canvas || document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -182,7 +194,7 @@ export async function renderSummaryCard(session, canvas) {
     ctx.fillText(fmtDur(m.offset), 322, y + 34);
     ctx.fillStyle = '#d6cdf5';
     ctx.font = `600 25px ${F}`;
-    ctx.fillText(fit(ctx, m.reason, W - 120 - 300), 256, y + 68);
+    ctx.fillText(fit(ctx, reasonOf(m), W - 120 - 300), 256, y + 68);
   });
 
   // Graphique d'ambiance
@@ -213,7 +225,7 @@ export async function renderSummaryCard(session, canvas) {
     ctx.fillText(String(i + 1), dx + 26, y);
     ctx.fillStyle = '#fff';
     ctx.font = `600 24px ${F}`;
-    ctx.fillText(fit(ctx, d.name, dw - 200), dx + 60, y);
+    ctx.fillText(fit(ctx, pseudos ? d.name : `Donateur ${i + 1}`, dw - 200), dx + 60, y);
     ctx.textAlign = 'right';
     ctx.font = `700 24px ${F}`;
     ctx.fillText(fmtNum(d.total), dx + dw - 26, y);

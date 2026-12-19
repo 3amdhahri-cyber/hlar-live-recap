@@ -28,6 +28,7 @@ function fill() {
   $('#after').value = s.clipAfterSec;
   $('#notify').checked = !!s.notifyWhenAway;
   $('#overlay').checked = !!s.showOverlay;
+  $('#sharepseudos').checked = !!s.sharePseudos;
   renderKeywords();
 }
 
@@ -67,6 +68,7 @@ function read() {
   s.clipAfterSec = num('#after', 5, 60);
   s.notifyWhenAway = $('#notify').checked;
   s.showOverlay = $('#overlay').checked;
+  s.sharePseudos = $('#sharepseudos').checked;
   $('#spike-v').textContent = '×' + s.spikeFactor.toFixed(1);
 }
 

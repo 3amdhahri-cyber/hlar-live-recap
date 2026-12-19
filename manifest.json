@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "HLAR Live Recap",
   "short_name": "HLAR",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Ne rate plus jamais le meilleur moment d'un live : moments forts, gros cadeaux, clips et résumé. 100 % local, sans API.",
   "author": "HLAR",
   "homepage_url": "https://github.com/3amdhahri-cyber/hlar-live-recap",

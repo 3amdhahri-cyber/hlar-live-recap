@@ -32,7 +32,9 @@
     videoBitrate: 2500000,
     // Alertes
     notifyWhenAway: true,
-    showOverlay: true
+    showOverlay: true,
+    // Vie privée : pseudos des spectateurs sur les images et vidéos partagées
+    sharePseudos: false
   };
 
   // Valeur approximative en pièces TikTok des cadeaux les plus courants.
@@ -71,6 +73,11 @@
     const s = Object.assign({}, DEFAULT_SETTINGS, saved || {});
     s.giftThreshold = Object.assign({}, DEFAULT_SETTINGS.giftThreshold, (saved && saved.giftThreshold) || {});
     return s;
+  };
+
+  // Retire le pseudo du donateur d'une raison ("Gros cadeau : 1 000 Bits par X" -> "Gros cadeau : 1 000 Bits")
+  root.hlarStripPseudo = function (text) {
+    return String(text || '').replace(/(Gros cadeau : [^+]*?) par [^+]+?(?=\s\+\s|$)/g, '$1');
   };
 
   root.hlarFormatNumber = function (n) {
